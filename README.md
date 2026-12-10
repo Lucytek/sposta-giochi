@@ -1,12 +1,30 @@
-# <img src="docs/icona.png" alt="" width="40" align="top"> Sposta giochi
+<p align="center">
+  <img src="docs/icona.png" alt="Icona di Sposta giochi" width="180">
+</p>
 
-**Sposta i giochi installati da un disco all'altro senza riscaricarli.** Per Windows 10 e 11.
+<h1 align="center">Sposta giochi</h1>
 
-🇬🇧 [English version below](#english)
+<p align="center">
+  Sposta i giochi installati da un disco all'altro senza riscaricarli: copia i file e aggiorna il launcher da solo, con pulizia, consigli e "Annulla" per ogni spostamento
+</p>
 
-[![Scarica](https://img.shields.io/github/v/release/Lucytek/sposta-giochi?label=Scarica&include_prereleases)](https://github.com/Lucytek/sposta-giochi/releases/latest)
-![Windows 10 e 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
-[![Licenza MIT](https://img.shields.io/badge/licenza-MIT-green)](LICENSE)
+<p align="center">
+  <a href="https://github.com/Lucytek/sposta-giochi/releases/latest"><img src="https://img.shields.io/github/v/release/Lucytek/sposta-giochi?label=Scarica&include_prereleases&logo=github" alt="Scarica"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows" alt="Windows 10 e 11">
+  <img src="https://img.shields.io/badge/.NET%20Framework-4.8-512BD4?logo=dotnet" alt=".NET Framework 4.8">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licenza-MIT-green" alt="Licenza MIT"></a>
+</p>
+
+<p align="center">
+  <a href="#cosa-fa">Cosa fa</a> ·
+  <a href="#scaricarlo">Scaricarlo</a> ·
+  <a href="#come-sposta-i-giochi">Come sposta i giochi</a> ·
+  <a href="#sicurezza">Sicurezza</a> ·
+  <a href="#compilarlo-dal-codice">Compilarlo</a> ·
+  <a href="#segnalare-un-problema">Segnalare un problema</a> ·
+  <a href="#licenza">Licenza</a> ·
+  <a href="#english">🇬🇧 English</a>
+</p>
 
 ![Pagina Giochi](docs/screenshot/giochi.png)
 
