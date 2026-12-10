@@ -1,4 +1,4 @@
-# Sposta giochi
+# <img src="docs/icona.png" alt="" width="40" align="top"> Sposta giochi
 
 **Sposta i giochi installati da un disco all'altro senza riscaricarli.** Per Windows 10 e 11.
 
