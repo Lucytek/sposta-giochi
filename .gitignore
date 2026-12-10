@@ -1,0 +1,11 @@
+# File generati dalla compilazione
+bin/
+bin-test/
+obj/
+*.pdb
+*.user
+.vs/
+
+# File di Windows
+Thumbs.db
+desktop.ini
