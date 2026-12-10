@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/icona.png" alt="Icona di Sposta giochi" width="180">
+  <img src="docs/screenshot/icona.png" alt="Icona di Sposta giochi" width="180">
 </p>
 
 <h1 align="center">Sposta giochi</h1>
