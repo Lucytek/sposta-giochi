@@ -311,4 +311,14 @@ namespace SpostaGiochi
             };
         }
     }
+
+    static class UiExt
+    {
+        public static FrameworkElement Centered(this FrameworkElement e)
+        {
+            e.HorizontalAlignment = HorizontalAlignment.Center;
+            e.VerticalAlignment = VerticalAlignment.Center;
+            return e;
+        }
+    }
 }
