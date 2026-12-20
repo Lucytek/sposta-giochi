@@ -73,7 +73,11 @@ namespace SpostaGiochi.Test
             File.WriteAllText(lfPath, Vdf.Write(root2));
             // la copia di sicurezza viene cancellata a metà (programma chiuso durante la cancellazione)
             Mover.MarkDeleting(st, o.Backup);
-            foreach (var f in Directory.GetFiles(o.Backup.BackupPath, "*", SearchOption.AllDirectories).Take(10)) { File.SetAttributes(f, FileAttributes.Normal); File.Delete(f); }
+            foreach (var f in Directory.GetFiles(o.Backup.BackupPath, "*", SearchOption.AllDirectories).Take(10))
+            {
+                File.SetAttributes(f, FileAttributes.Normal);
+                File.Delete(f);
+            }
             err = new Mover(st).Undo(st.History[0]);
             var libs3 = Vdf.Parse(File.ReadAllText(lfPath)).Get("libraryfolders");
             Check(err == null && libs3.Get("0").Get("apps").Str("777") == "5000" && libs3.Get("0").Get("apps").Str("4242") != null,
@@ -224,7 +228,9 @@ namespace SpostaGiochi.Test
             Check(!Directory.Exists(Path.Combine(other, "Giochi", "Pixel Harbor")), "annullato: copia parziale tolta");
 
             // spazio insufficiente
-            var small = FakeDrive(other); small.Free = g.SizeBytes; small.Total = g.SizeBytes * 2;
+            var small = FakeDrive(other);
+            small.Free = g.SizeBytes;
+            small.Total = g.SizeBytes * 2;
             Check(Checks.ForDrive(g, small) != null, "rifiuta un disco senza margine di spazio");
             o = new Mover(st).Move(g, small, null, CancellationToken.None);
             Check(!o.Ok && SameFiles(before, Snapshot(src)), "spazio insufficiente: originale intatto");

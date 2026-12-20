@@ -22,7 +22,12 @@ namespace SpostaGiochi.Test
             for (int t = 0; t < 20; t++)
             {
                 var h = new XxHash64(); int off = 0;
-                while (off < data.Length) { var n = Math.Min(rnd.Next(1, 200), data.Length - off); h.Append(data, off, n); off += n; }
+                while (off < data.Length)
+                {
+                    var n = Math.Min(rnd.Next(1, 200), data.Length - off);
+                    h.Append(data, off, n);
+                    off += n;
+                }
                 same &= h.Digest() == whole;
             }
             Check(same, "a pezzi di misura casuale dà lo stesso risultato");
@@ -32,17 +37,32 @@ namespace SpostaGiochi.Test
             Console.WriteLine("Copia adattiva");
             var hits = new int[3000]; long units = 0;
             FastCopy.ForEach(hits.Length, new CopyPlan { Start = 1, Candidates = new[] { 1, 2, 4 } }, CancellationToken.None,
-                i => { Thread.Sleep(5); Interlocked.Increment(ref hits[i]); Interlocked.Add(ref units, 1000); },
+                i =>
+                {
+                    Thread.Sleep(5);
+                    Interlocked.Increment(ref hits[i]);
+                    Interlocked.Add(ref units, 1000);
+                },
                 () => Interlocked.Read(ref units));
             Check(hits.All(x => x == 1), "ogni file viene copiato una volta sola mentre cambia il numero di file insieme");
             Check(FastCopy.LastChosen > 1, "con lavoro che si divide bene sceglie più file insieme (" + FastCopy.LastChosen + ")");
-            var gate = new object(); var serial = new int[2000]; long u2 = 0;
+            var gate = new object();
+            var serial = new int[2000];
+            long u2 = 0;
             FastCopy.ForEach(serial.Length, new CopyPlan { Start = 1, Candidates = new[] { 1, 2, 4 } }, CancellationToken.None,
-                i => { lock (gate) Thread.Sleep(3); serial[i]++; Interlocked.Add(ref u2, 1000); },
+                i =>
+                {
+                    lock (gate) Thread.Sleep(3);
+                    serial[i]++;
+                    Interlocked.Add(ref u2, 1000);
+                },
                 () => Interlocked.Read(ref u2));
             Check(FastCopy.LastChosen == 1, "se più file insieme non aiuta resta a uno (" + FastCopy.LastChosen + ")");
             bool stopped = false;
-            try { FastCopy.ForEach(500, CopyPlan.Fixed(4), CancellationToken.None, i => { if (i == 100) throw new MoveException("prova"); }); }
+            try
+            {
+                FastCopy.ForEach(500, CopyPlan.Fixed(4), CancellationToken.None, i => { if (i == 100) throw new MoveException("prova"); });
+            }
             catch (MoveException) { stopped = true; }
             Check(stopped, "un errore su un file ferma tutto e arriva al programma");
             // al primo errore anche i file già in copia negli altri thread si fermano subito
@@ -52,7 +72,11 @@ namespace SpostaGiochi.Test
                 FastCopy.ForEach(8, CopyPlan.Fixed(4), CancellationToken.None, (i, tk) =>
                 {
                     if (i == 0) { Thread.Sleep(100); throw new MoveException("disco pieno"); }
-                    for (int k = 0; k < 100; k++) { if (tk.IsCancellationRequested) { Interlocked.Increment(ref interrupted); tk.ThrowIfCancellationRequested(); } Thread.Sleep(20); }
+                    for (int k = 0; k < 100; k++)
+                    {
+                        if (tk.IsCancellationRequested) { Interlocked.Increment(ref interrupted); tk.ThrowIfCancellationRequested(); }
+                        Thread.Sleep(20);
+                    }
                     Interlocked.Increment(ref finished);
                 });
             }
@@ -96,7 +120,9 @@ namespace SpostaGiochi.Test
             var file = Path.Combine(dir, "stato.json");
             File.WriteAllText(file, "{\"Settings\":{\"KeepBackup\":true,\"Verify\":true}}");
             Check(!Store.Load().Settings.KeepBackup, "le impostazioni vecchie (accesa di partenza) vengono spente una volta");
-            var s = Store.Load(); s.Settings.KeepBackup = true; Store.Save(s);
+            var s = Store.Load();
+            s.Settings.KeepBackup = true;
+            Store.Save(s);
             Check(Store.Load().Settings.KeepBackup, "se l'utente la accende, resta accesa");
             File.Delete(file);
         }

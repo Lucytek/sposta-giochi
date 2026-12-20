@@ -64,7 +64,11 @@ namespace SpostaGiochi.Core
                 var from = PathUtil.L(Path.Combine(src, f.Rel));
                 var to = PathUtil.L(Path.Combine(dst, f.Rel));
                 current = f.Rel;
-                var h = FastCopy.CopyFile(from, to, f.Length, f.Created, f.Written, tk, len => { Interlocked.Add(ref done, len); report(); }, out var copied);
+                var h = FastCopy.CopyFile(from, to, f.Length, f.Created, f.Written, tk, len =>
+                {
+                    Interlocked.Add(ref done, len);
+                    report();
+                }, out var copied);
                 // anche senza verifica: un file cambiato di dimensione durante la copia non passa
                 if (copied != f.Length)
                     throw new MoveException("Il file " + f.Rel + " è cambiato durante la copia. Chiudi il gioco e il launcher e riprova.");

@@ -15,7 +15,9 @@ namespace SpostaGiochi.Core
         {
             var info = LauncherProcess(g.Launcher);
             if (info == null) return;
-            var names = info.Value.names; var label = info.Value.label; var pathPart = info.Value.pathPart;
+            var names = info.Value.names;
+            var label = info.Value.label;
+            var pathPart = info.Value.pathPart;
             if (ScanPaths.SteamRootOverride != null || ScanPaths.EpicDataOverride != null) return; // test
             // alcuni nomi sono generici (Rockstar usa "Launcher.exe"): in quel caso controllo anche la cartella del programma
             List<Process> Find()
@@ -31,7 +33,13 @@ namespace SpostaGiochi.Core
                 return mine;
             }
             // i processi vanno sempre rilasciati, anche quando li controllo di continuo
-            bool AnyRunning() { var ps = Find(); var any = ps.Count > 0; foreach (var p in ps) p.Dispose(); return any; }
+            bool AnyRunning()
+            {
+                var ps = Find();
+                var any = ps.Count > 0;
+                foreach (var p in ps) p.Dispose();
+                return any;
+            }
             if (!AnyRunning()) return;
             if (!s.CloseLaunchers) throw new MoveException(label + " è aperto. Chiudilo e riprova (o attiva \"Chiudi i launcher\" nelle impostazioni).");
             if (g.Launcher == Launcher.Steam)

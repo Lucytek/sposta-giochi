@@ -49,7 +49,10 @@ namespace SpostaGiochi
         {
             st = state;
             Title = "Sposta giochi";
-            Width = 1180; Height = 760; MinWidth = 900; MinHeight = 560;
+            Width = 1180;
+            Height = 760;
+            MinWidth = 900;
+            MinHeight = 560;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI");
             UseLayoutRounding = true;
@@ -65,7 +68,9 @@ namespace SpostaGiochi
 
             root.ColumnDefinitions.Add(sideCol);
             root.ColumnDefinitions.Add(new ColumnDefinition());
-            DockPanel.SetDock(credit, Dock.Bottom); sideDock.Children.Add(credit); sideDock.Children.Add(nav);
+            DockPanel.SetDock(credit, Dock.Bottom);
+            sideDock.Children.Add(credit);
+            sideDock.Children.Add(nav);
             side = new Border { BorderThickness = new Thickness(0, 0, 1, 0), Child = sideDock };
             root.Children.Add(side);
             SourceInitialized += (s, e) => ApplyTheme();
@@ -109,7 +114,13 @@ namespace SpostaGiochi
         /// </summary>
         bool Confirmed(string key)
         {
-            if (confirmKey != key) { confirmKey = key; confirmAt = DateTime.UtcNow; Render(); return false; }
+            if (confirmKey != key)
+            {
+                confirmKey = key;
+                confirmAt = DateTime.UtcNow;
+                Render();
+                return false;
+            }
             if ((DateTime.UtcNow - confirmAt).TotalMilliseconds < 600) return false;
             confirmKey = null;
             return true;
@@ -162,6 +173,9 @@ namespace SpostaGiochi
 
         void ShowMain(UIElement e) => main.Content = e;
 
-        void Save() { try { Store.Save(st); } catch (Exception ex) { MessageBox.Show("Non riesco a salvare le impostazioni: " + ex.Message, "Sposta giochi", MessageBoxButton.OK, MessageBoxImage.Warning); } }
+        void Save()
+        {
+            try { Store.Save(st); } catch (Exception ex) { MessageBox.Show("Non riesco a salvare le impostazioni: " + ex.Message, "Sposta giochi", MessageBoxButton.OK, MessageBoxImage.Warning); }
+        }
     }
 }

@@ -42,14 +42,24 @@ namespace SpostaGiochi
         {
             if (busy) return;
             if (!Confirmed(key)) return;
-            if (autoDeleting.Contains(e.Id)) { MessageBox.Show("Sto cancellando la copia di sicurezza di questo gioco: riprova tra qualche secondo."); return; }
+            if (autoDeleting.Contains(e.Id))
+            {
+                MessageBox.Show("Sto cancellando la copia di sicurezza di questo gioco: riprova tra qualche secondo.");
+                return;
+            }
             busy = true;
             string err;
             try
             {
                 while (checkingLaunches) await Task.Delay(200);
                 var running = await Task.Run(() => SystemUtil.RunningExePaths());
-                if (SystemUtil.AnyRunningUnder(running, e.ToPath)) { busy = false; MessageBox.Show("Il gioco è aperto: chiudilo prima."); Render(); return; }
+                if (SystemUtil.AnyRunningUnder(running, e.ToPath))
+                {
+                    busy = false;
+                    MessageBox.Show("Il gioco è aperto: chiudilo prima.");
+                    Render();
+                    return;
+                }
                 ShowMain(Col(T("Riporto " + e.GameName + " sul disco " + PathUtil.DriveOf(e.FromPath) + "…", 16, true)).M(28, 28, 28, 28));
                 err = await Task.Run(() => new Mover(st).Undo(e));
             }

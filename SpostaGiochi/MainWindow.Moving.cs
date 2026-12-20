@@ -105,7 +105,12 @@ namespace SpostaGiochi
             if (skipped.Count > 0) p.Children.Add(T("Saltati: " + string.Join(", ", skipped.Select(x => x.Name)), 13, false, Muted).M(0, 6, 0, 0));
             if (bad.Count > 0) p.Children.Add(T("I giochi non riusciti sono rimasti dov'erano, intatti.", 13, false, Muted).M(0, 6, 0, 0));
 
-            var acts = Row(B("Apri cronologia", () => { doneView = null; view = "cronologia"; Render(); }, true),
+            var acts = Row(B("Apri cronologia", () =>
+            {
+                doneView = null;
+                view = "cronologia";
+                Render();
+            }, true),
                            B("Torna ai giochi", () => { doneView = null; Render(); }));
             if (ok.Count == 1 && results.Count == 1 && ok[0].g.Launcher != Launcher.Manuale)
                 acts.Children.Add(B("Apri " + ok[0].g.LauncherName, () => OpenLauncher(ok[0].g)));

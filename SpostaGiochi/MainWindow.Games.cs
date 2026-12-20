@@ -47,7 +47,14 @@ namespace SpostaGiochi
             var nTips = st.Settings.TipsInGames ? Tips().Count : 0;
             if (nTips > 0)
             {
-                var go = B("Vedi i consigli", () => { if (busy) return; picked.Clear(); dest = null; view = "consigli"; Render(); }, true);
+                var go = B("Vedi i consigli", () =>
+                {
+                    if (busy) return;
+                    picked.Clear();
+                    dest = null;
+                    view = "consigli";
+                    Render();
+                }, true);
                 DockPanel.SetDock(go, Dock.Right);
                 var al = new DockPanel(); al.Children.Add(go);
                 al.Children.Add(T("💡 " + (nTips == 1 ? "1 consiglio" : nTips + " consigli") + " per sistemare meglio i tuoi giochi tra i dischi.", 13.5, false, Ink).M(0, 4, 10, 0));
@@ -70,7 +77,14 @@ namespace SpostaGiochi
                         link.Margin = new Thickness(0, 0, 14, 2);
                         link.Cursor = Cursors.Hand;
                         var id = p.g.Id;
-                        link.MouseLeftButtonUp += (s, e) => { if (busy) return; picked.Clear(); picked.Add(id); dest = null; Render(); };
+                        link.MouseLeftButtonUp += (s, e) =>
+                        {
+                            if (busy) return;
+                            picked.Clear();
+                            picked.Add(id);
+                            dest = null;
+                            Render();
+                        };
                         names.Children.Add(link);
                     }
                     body.Children.Add(Col(T(grp.Key, 12.5, false, Ink), names).M(0, 8, 0, 0));
@@ -79,16 +93,25 @@ namespace SpostaGiochi
                 var title = problems.Count == 1 ? "1 gioco con un avviso" : problems.Count + " giochi con un avviso";
                 var hide = B("Nascondi", () => { hideAlert = true; Render(); });
                 DockPanel.SetDock(hide, Dock.Right);
-                var hd = new DockPanel(); hd.Children.Add(hide); hd.Children.Add(T(title, 14, true, bad ? Bad : Warn));
+                var hd = new DockPanel();
+                hd.Children.Add(hide);
+                hd.Children.Add(T(title, 14, true, bad ? Bad : Warn));
                 top.Children.Add(Card(Col(hd, body), bad ? BadSoft : WarnSoft, bad ? BadLine : WarnLine, 12));
             }
 
             // filtri
             var q = new TextBox { Text = query, Padding = new Thickness(8, 6, 8, 6), FontSize = 13.5, MinWidth = 180, ToolTip = "Cerca per nome" };
             var hint = T("Cerca un gioco", 13.5, false, Muted, false);
-            hint.IsHitTestVisible = false; hint.Margin = new Thickness(11, 0, 0, 0); hint.VerticalAlignment = VerticalAlignment.Center;
+            hint.IsHitTestVisible = false;
+            hint.Margin = new Thickness(11, 0, 0, 0);
+            hint.VerticalAlignment = VerticalAlignment.Center;
             hint.Visibility = query == "" ? Visibility.Visible : Visibility.Collapsed;
-            q.TextChanged += (s, e) => { query = q.Text; hint.Visibility = q.Text == "" ? Visibility.Visible : Visibility.Collapsed; FillRows(); };
+            q.TextChanged += (s, e) =>
+            {
+                query = q.Text;
+                hint.Visibility = q.Text == "" ? Visibility.Visible : Visibility.Collapsed;
+                FillRows();
+            };
             var fd = new ComboBox { MinWidth = 120, Margin = new Thickness(8, 0, 0, 0), FontSize = 13.5 };
             fd.Items.Add("Tutti i dischi");
             foreach (var d in games.Select(x => x.Drive).Distinct().OrderBy(x => x)) fd.Items.Add(d);
@@ -104,15 +127,25 @@ namespace SpostaGiochi
             var so = new ComboBox { MinWidth = 150, Margin = new Thickness(8, 0, 0, 0), FontSize = 13.5 };
             foreach (var o in new[] { "Nome", "Dimensione", "Ultima volta giocato" }) so.Items.Add(o);
             so.SelectedIndex = sort == "dim" ? 1 : sort == "data" ? 2 : 0;
-            so.SelectionChanged += (s, e) => { sort = so.SelectedIndex == 1 ? "dim" : so.SelectedIndex == 2 ? "data" : "nome"; FillRows(); };
+            so.SelectionChanged += (s, e) =>
+            {
+                sort = so.SelectedIndex == 1 ? "dim" : so.SelectedIndex == 2 ? "data" : "nome";
+                FillRows();
+            };
             // ricerca su una riga intera, sotto i tre menu larghi uguali: così niente resta schiacciato
             var qg = new Grid { Margin = new Thickness(0, 0, 0, 8) };
-            q.MinWidth = 0; qg.Children.Add(q); qg.Children.Add(hint);
+            q.MinWidth = 0;
+            qg.Children.Add(q);
+            qg.Children.Add(hint);
             top.Children.Add(qg);
             var fg = new Grid { Margin = new Thickness(0, 0, 0, 10) };
             for (int c = 0; c < 3; c++) fg.ColumnDefinitions.Add(new ColumnDefinition());
             fd.MinWidth = fl.MinWidth = so.MinWidth = 0; fd.Margin = new Thickness(0);
-            fg.Children.Add(fd); Grid.SetColumn(fl, 1); fg.Children.Add(fl); Grid.SetColumn(so, 2); fg.Children.Add(so);
+            fg.Children.Add(fd);
+            Grid.SetColumn(fl, 1);
+            fg.Children.Add(fl);
+            Grid.SetColumn(so, 2);
+            fg.Children.Add(so);
             top.Children.Add(fg);
 
             listRows = new StackPanel();
@@ -169,7 +202,9 @@ namespace SpostaGiochi
                 var mid = Col(title, T(g.LauncherName + " · disco " + g.Drive + (g.LastPlayed.HasValue ? " · giocato il " + PathUtil.Date(g.LastPlayed.Value) : ""), 12.5, false, Muted, false));
                 var dp = new DockPanel();
                 DockPanel.SetDock(cb, Dock.Left); DockPanel.SetDock(right, Dock.Right);
-                dp.Children.Add(cb); dp.Children.Add(right); dp.Children.Add(mid);
+                dp.Children.Add(cb);
+                dp.Children.Add(right);
+                dp.Children.Add(mid);
                 var card = new Border
                 {
                     Child = dp, Padding = new Thickness(14, 10, 14, 10), CornerRadius = new CornerRadius(10),
@@ -185,7 +220,10 @@ namespace SpostaGiochi
                     if (pt.X >= -4 && pt.Y >= -4 && pt.X <= cb.ActualWidth + 4 && pt.Y <= cb.ActualHeight + 4) return;
                     if (view == "libera") Toggle(id); else Open(id);
                 };
-                card.KeyDown += (s, e) => { if (e.Key == Key.Enter || e.Key == Key.Space) { if (view == "libera") Toggle(id); else Open(id); e.Handled = true; } };
+                card.KeyDown += (s, e) =>
+                {
+                    if (e.Key == Key.Enter || e.Key == Key.Space) { if (view == "libera") Toggle(id); else Open(id); e.Handled = true; }
+                };
                 listRows.Children.Add(card);
                 rowMap[id] = (card, cb, movable, sizeT);
             }
@@ -232,7 +270,11 @@ namespace SpostaGiochi
         void Open(string id)
         {
             if (busy) return;
-            picked.Clear(); picked.Add(id); dest = null; doneView = null; Refresh();
+            picked.Clear();
+            picked.Add(id);
+            dest = null;
+            doneView = null;
+            Refresh();
         }
 
         /// <summary>Aggiorna solo le righe e il pannello di destra, senza ricostruire la lista (che resta dov'era).</summary>

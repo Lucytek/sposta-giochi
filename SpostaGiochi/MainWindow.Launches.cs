@@ -106,7 +106,9 @@ namespace SpostaGiochi
                 if (!SystemUtil.AnyRunningUnder(running, g.InstallPath)) continue;
                 var e = st.LastSeen.FirstOrDefault(x => x.GameId == g.Id);
                 if (e == null) st.LastSeen.Add(e = new SeenEntry { GameId = g.Id });
-                e.Date = now; g.LastPlayed = now; changed = true;
+                e.Date = now;
+                g.LastPlayed = now;
+                changed = true;
             }
             if (changed) Save();
         }

@@ -27,7 +27,12 @@ namespace SpostaGiochi
             };
             toggle.MouseEnter += (s, e) => toggle.Background = Surface;
             toggle.MouseLeave += (s, e) => toggle.Background = Brushes.Transparent;
-            toggle.MouseLeftButtonUp += (s, e) => { st.Settings.SidebarCollapsed = !st.Settings.SidebarCollapsed; Save(); RenderNav(); };
+            toggle.MouseLeftButtonUp += (s, e) =>
+            {
+                st.Settings.SidebarCollapsed = !st.Settings.SidebarCollapsed;
+                Save();
+                RenderNav();
+            };
             nav.Children.Add(toggle);
             // firma in fondo al menu; col menu ristretto resta solo nel suggerimento del logo
             credit.Foreground = Muted; credit.Visibility = mini ? Visibility.Collapsed : Visibility.Visible;
@@ -35,7 +40,13 @@ namespace SpostaGiochi
             UIElement logo = appIcon != null
                 ? (UIElement)new Image { Source = appIcon, Width = 30, Height = 30 }
                 : new Border { Width = 30, Height = 30, CornerRadius = new CornerRadius(8), Background = Accent };
-            if (mini) { ((FrameworkElement)logo).ToolTip = "Sposta giochi · Sviluppata da Lucytek"; ((FrameworkElement)logo).HorizontalAlignment = HorizontalAlignment.Center; ((FrameworkElement)logo).Margin = new Thickness(0, 0, 0, 18); nav.Children.Add(logo); }
+            if (mini)
+            {
+                ((FrameworkElement)logo).ToolTip = "Sposta giochi · Sviluppata da Lucytek";
+                ((FrameworkElement)logo).HorizontalAlignment = HorizontalAlignment.Center;
+                ((FrameworkElement)logo).Margin = new Thickness(0, 0, 0, 18);
+                nav.Children.Add(logo);
+            }
             else nav.Children.Add(Row(logo, T("Sposta giochi", 16, true).M(10, 4, 0, 0)).M(4, 0, 0, 20));
 
             void Item(string key, string glyph, string label, int badge = 0)
@@ -59,7 +70,12 @@ namespace SpostaGiochi
                 else
                 {
                     var row = new DockPanel();
-                    if (badge > 0) { var p = Pill(badge.ToString(), OnAccent, Accent); DockPanel.SetDock(p, Dock.Right); row.Children.Add(p); }
+                    if (badge > 0)
+                    {
+                        var p = Pill(badge.ToString(), OnAccent, Accent);
+                        DockPanel.SetDock(p, Dock.Right);
+                        row.Children.Add(p);
+                    }
                     var ic = Glyph(glyph, sel ? Accent : Ink); ic.Margin = new Thickness(0, 0, 12, 0);
                     DockPanel.SetDock(ic, Dock.Left); row.Children.Add(ic);
                     row.Children.Add(T(label, 14, sel, sel ? Accent : Ink, false));
@@ -81,7 +97,10 @@ namespace SpostaGiochi
                 {
                     if (busy) return;
                     if (key != view) { picked.Clear(); dest = null; }
-                    doneView = null; confirmKey = null; view = key; Render();
+                    doneView = null;
+                    confirmKey = null;
+                    view = key;
+                    Render();
                 };
                 nav.Children.Add(b);
             }

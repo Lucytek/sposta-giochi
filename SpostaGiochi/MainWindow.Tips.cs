@@ -35,7 +35,13 @@ namespace SpostaGiochi
             var opts = new[] { (60, "2 mesi"), (90, "3 mesi"), (180, "6 mesi"), (365, "1 anno") };
             foreach (var o in opts) idle.Items.Add(o.Item2);
             idle.SelectedIndex = Math.Max(0, Array.FindIndex(opts, o => o.Item1 == st.Settings.IdleDays));
-            idle.SelectionChanged += (s, e) => { st.Settings.IdleDays = opts[idle.SelectedIndex].Item1; tipMsg = null; Save(); Render(); };
+            idle.SelectionChanged += (s, e) =>
+            {
+                st.Settings.IdleDays = opts[idle.SelectedIndex].Item1;
+                tipMsg = null;
+                Save();
+                Render();
+            };
             var show = new CheckBox { Content = "mostra i consigli anche nella pagina Giochi", IsChecked = st.Settings.TipsInGames, VerticalAlignment = VerticalAlignment.Center, Foreground = Ink, Margin = new Thickness(6, 0, 0, 0) };
             show.Click += (s, e) => { st.Settings.TipsInGames = show.IsChecked == true; Save(); };
             var set = new WrapPanel();
@@ -74,10 +80,15 @@ namespace SpostaGiochi
                     });
                 }
                 combo.SelectedIndex = others.IndexOf(to);
-                combo.SelectionChanged += (s, e) => { if (combo.SelectedItem is ComboBoxItem ci) { tipDest[t.Key] = (string)ci.Tag; Render(); } };
+                combo.SelectionChanged += (s, e) =>
+                {
+                    if (combo.SelectedItem is ComboBoxItem ci) { tipDest[t.Key] = (string)ci.Tag; Render(); }
+                };
                 var chip = new Border { Background = Side, CornerRadius = new CornerRadius(12), Padding = new Thickness(10, 3, 10, 3), Child = T(g.Drive + " " + (from?.Label ?? ""), 13, false, Ink, false), VerticalAlignment = VerticalAlignment.Center };
                 var flow = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
-                flow.Children.Add(chip); flow.Children.Add(T("→", 14, false, Muted, false).M(8, 2, 0, 0)); flow.Children.Add(combo);
+                flow.Children.Add(chip);
+                flow.Children.Add(T("→", 14, false, Muted, false).M(8, 2, 0, 0));
+                flow.Children.Add(combo);
                 flow.Children.Add(T("· " + PathUtil.Size(g.SizeBytes) + " · circa " + Minutes(g, to), 13, false, Muted, false).M(0, 3, 0, 0));
                 body.Children.Add(flow);
                 if (to.Letter != t.To.Letter)
@@ -89,16 +100,43 @@ namespace SpostaGiochi
             else
             {
                 var letter = t.Drive.Letter;
-                acts.Children.Add(B("Libera spazio su " + letter, () => { if (busy) return; lDrive = letter; lSort = "old"; lQuery = ""; picked.Clear(); dest = null; doneView = null; view = "libera"; Render(); }, true));
+                acts.Children.Add(B("Libera spazio su " + letter, () =>
+                {
+                    if (busy) return;
+                    lDrive = letter;
+                    lSort = "old";
+                    lQuery = "";
+                    picked.Clear();
+                    dest = null;
+                    doneView = null;
+                    view = "libera";
+                    Render();
+                }, true));
             }
-            acts.Children.Add(B("Non ora", () => { laterTips.Add(t.Key); tipMsg = "Nascosto fino alla prossima apertura del programma."; Render(); }).M(8, 0, 0, 0));
-            var never = B("Non mostrarlo più", () => { st.Settings.IgnoredTips.Add(t.Key); Save(); tipMsg = "Non te lo mostrerò più (si può ripristinare dalle Impostazioni)."; Render(); });
+            acts.Children.Add(B("Non ora", () =>
+            {
+                laterTips.Add(t.Key);
+                tipMsg = "Nascosto fino alla prossima apertura del programma.";
+                Render();
+            }).M(8, 0, 0, 0));
+            var never = B("Non mostrarlo più", () =>
+            {
+                st.Settings.IgnoredTips.Add(t.Key);
+                Save();
+                tipMsg = "Non te lo mostrerò più (si può ripristinare dalle Impostazioni).";
+                Render();
+            });
             never.Background = Brushes.Transparent; never.BorderThickness = new Thickness(0);
             acts.Children.Add(never.M(8, 0, 0, 0));
             body.Children.Add(acts);
 
-            var icon = T(t.Icon, 22, false, Ink, false); icon.Width = 40; icon.VerticalAlignment = VerticalAlignment.Top;
-            var dp = new DockPanel(); DockPanel.SetDock(icon, Dock.Left); dp.Children.Add(icon); dp.Children.Add(body);
+            var icon = T(t.Icon, 22, false, Ink, false);
+            icon.Width = 40;
+            icon.VerticalAlignment = VerticalAlignment.Top;
+            var dp = new DockPanel();
+            DockPanel.SetDock(icon, Dock.Left);
+            dp.Children.Add(icon);
+            dp.Children.Add(body);
             var (bg, line) = t.Type == "full" ? (WarnSoft, WarnLine) : t.Type == "fast" ? (AccentSoft, Accent) : ((Brush)null, (Brush)null);
             return Card(dp, bg, line, 16).M(0, 0, 0, 10);
         }
@@ -106,7 +144,10 @@ namespace SpostaGiochi
         async Task MoveFromTip(Tip t, string letter)
         {
             if (busy || t.Game == null) return;
-            picked.Clear(); picked.Add(t.Game.Id); dest = letter; tipMsg = null;
+            picked.Clear();
+            picked.Add(t.Game.Id);
+            dest = letter;
+            tipMsg = null;
             await StartMove();
         }
 

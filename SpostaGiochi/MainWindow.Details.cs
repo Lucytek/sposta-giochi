@@ -42,7 +42,12 @@ namespace SpostaGiochi
             var nGo = target == null ? 0 : movable.Count(g => Checks.ForDrive(g, target) == null);
             var go = B(target == null ? "Scegli il disco di destinazione" : view == "libera" ? "Sposta " + (nGo == 1 ? "1 gioco" : nGo + " giochi") + " su " + target.Letter : "Sposta su " + target.Letter, () => _ = StartMove(), true);
             go.IsEnabled = canGo;
-            p.Children.Add(Row(go, B("Annulla selezione", () => { picked.Clear(); dest = null; Render(); })).M(0, 6, 0, 0));
+            p.Children.Add(Row(go, B("Annulla selezione", () =>
+            {
+                picked.Clear();
+                dest = null;
+                Render();
+            })).M(0, 6, 0, 0));
             if (target != null && target.IsRemovable)
                 p.Children.Add(Notice("Disco esterno", "Se scolleghi questo disco, i giochi spostati qui non si avvieranno finché non lo ricolleghi.", false).M(0, 12, 0, 0));
             detHost.Content = p;
@@ -83,7 +88,12 @@ namespace SpostaGiochi
             var acts = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0) };
             if (g.IsRunning) acts.Children.Add(B("L'ho chiuso", () => _ = RefreshRunning()));
             if (g.Launcher == Launcher.Xbox) acts.Children.Add(B("Apri l'app Xbox", () => SystemUtil.StartAsUser("xbox:")));
-            if (g.UseJunction && !st.Settings.AllowJunction) acts.Children.Add(B("Apri impostazioni", () => { picked.Clear(); view = "impostazioni"; Render(); }));
+            if (g.UseJunction && !st.Settings.AllowJunction) acts.Children.Add(B("Apri impostazioni", () =>
+            {
+                picked.Clear();
+                view = "impostazioni";
+                Render();
+            }));
             if (acts.Children.Count > 0) ((StackPanel)((Border)box).Child).Children.Add(acts);
             p.Children.Add(box);
         }
@@ -118,7 +128,9 @@ namespace SpostaGiochi
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(150) });
             g.ColumnDefinitions.Add(new ColumnDefinition());
             g.Children.Add(T(k, 13, false, Muted));
-            var t = T(v, 13); Grid.SetColumn(t, 1); g.Children.Add(t);
+            var t = T(v, 13);
+            Grid.SetColumn(t, 1);
+            g.Children.Add(t);
             return g;
         }
 
@@ -157,7 +169,12 @@ namespace SpostaGiochi
                 BorderThickness = new Thickness(on ? 2 : 1), Margin = new Thickness(0, 0, 0, 8),
                 Opacity = usable ? 1 : 0.6, Cursor = usable ? Cursors.Hand : Cursors.No,
             };
-            b.MouseLeftButtonUp += (s, e) => { if (!usable || busy) return; dest = d.Letter; RenderDet(); };
+            b.MouseLeftButtonUp += (s, e) =>
+            {
+                if (!usable || busy) return;
+                dest = d.Letter;
+                RenderDet();
+            };
             return b;
         }
     }

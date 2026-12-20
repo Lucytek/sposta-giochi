@@ -52,7 +52,12 @@ namespace SpostaGiochi
             while (checkingLaunches) await Task.Delay(200);
             // quelle che il controllo automatico sta già cancellando non le tocco una seconda volta
             list = list.Where(b => st.Backups.Contains(b) && !autoDeleting.Contains(b.HistoryId)).ToList();
-            if (list.Count == 0) { busy = false; Render(); return; }
+            if (list.Count == 0)
+            {
+                busy = false;
+                Render();
+                return;
+            }
             RenderNav();
             var view = new DeleteView(list);
             ShowMain(view.Root);

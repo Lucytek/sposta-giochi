@@ -58,27 +58,47 @@ namespace SpostaGiochi
             var dock = new DockPanel();
             var q = new TextBox { Text = lQuery, Padding = new Thickness(8, 6, 8, 6), FontSize = 13.5, MinWidth = 160 };
             var hint = T("Cerca un gioco", 13.5, false, Muted, false);
-            hint.IsHitTestVisible = false; hint.Margin = new Thickness(11, 0, 0, 0); hint.VerticalAlignment = VerticalAlignment.Center;
+            hint.IsHitTestVisible = false;
+            hint.Margin = new Thickness(11, 0, 0, 0);
+            hint.VerticalAlignment = VerticalAlignment.Center;
             hint.Visibility = lQuery == "" ? Visibility.Visible : Visibility.Collapsed;
-            q.TextChanged += (s, e) => { lQuery = q.Text; hint.Visibility = q.Text == "" ? Visibility.Visible : Visibility.Collapsed; FillRows(); };
+            q.TextChanged += (s, e) =>
+            {
+                lQuery = q.Text;
+                hint.Visibility = q.Text == "" ? Visibility.Visible : Visibility.Collapsed;
+                FillRows();
+            };
             var fd = new ComboBox { MinWidth = 120, Margin = new Thickness(8, 0, 0, 0), FontSize = 13.5 };
             fd.Items.Add("Tutti i dischi");
             foreach (var d in drives.Where(x => x.Letter != "PROVA").OrderBy(x => x.Letter)) fd.Items.Add("Disco " + d.Letter);
             fd.SelectedItem = lDrive == "" ? "Tutti i dischi" : "Disco " + lDrive;
             if (fd.SelectedItem == null) { lDrive = ""; fd.SelectedIndex = 0; }
-            fd.SelectionChanged += (s, e) => { lDrive = fd.SelectedIndex <= 0 ? "" : ((string)fd.SelectedItem).Substring(6); RenderDisks(); FillRows(); };
+            fd.SelectionChanged += (s, e) =>
+            {
+                lDrive = fd.SelectedIndex <= 0 ? "" : ((string)fd.SelectedItem).Substring(6);
+                RenderDisks();
+                FillRows();
+            };
             var so = new ComboBox { MinWidth = 170, Margin = new Thickness(8, 0, 0, 0), FontSize = 13.5 };
             foreach (var o in new[] { "Giocato meno di recente", "Nome", "Dimensione" }) so.Items.Add(o);
             so.SelectedIndex = lSort == "name" ? 1 : lSort == "size" ? 2 : 0;
-            so.SelectionChanged += (s, e) => { lSort = so.SelectedIndex == 1 ? "name" : so.SelectedIndex == 2 ? "size" : "old"; FillRows(); };
+            so.SelectionChanged += (s, e) =>
+            {
+                lSort = so.SelectedIndex == 1 ? "name" : so.SelectedIndex == 2 ? "size" : "old";
+                FillRows();
+            };
             // come nella pagina Giochi: ricerca su una riga intera, menu sotto
             var qg = new Grid { Margin = new Thickness(0, 0, 0, 8) };
-            q.MinWidth = 0; qg.Children.Add(q); qg.Children.Add(hint);
+            q.MinWidth = 0;
+            qg.Children.Add(q);
+            qg.Children.Add(hint);
             DockPanel.SetDock(qg, Dock.Top); dock.Children.Add(qg);
             var fg = new Grid { Margin = new Thickness(0, 0, 0, 8) };
             for (int c = 0; c < 2; c++) fg.ColumnDefinitions.Add(new ColumnDefinition());
             fd.MinWidth = so.MinWidth = 0; fd.Margin = new Thickness(0);
-            fg.Children.Add(fd); Grid.SetColumn(so, 1); fg.Children.Add(so);
+            fg.Children.Add(fd);
+            Grid.SetColumn(so, 1);
+            fg.Children.Add(so);
             DockPanel.SetDock(fg, Dock.Top); dock.Children.Add(fg);
 
             listRows = new StackPanel();
@@ -122,7 +142,12 @@ namespace SpostaGiochi
                 double tot = Math.Max(1, d.Total);
                 var parts = new (double v, Brush b)[] { (usedNow, color), (outB, Stripes(Ok)), (Math.Min(inB, Math.Max(0, d.Free)), Stripes(Warn)), (Math.Max(0, tot - usedNow - outB - inB), Side) };
                 foreach (var pt in parts) bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(0, pt.v), GridUnitType.Star) });
-                for (int k = 0; k < parts.Length; k++) { var r = new Border { Background = parts[k].b }; Grid.SetColumn(r, k); bar.Children.Add(r); }
+                for (int k = 0; k < parts.Length; k++)
+                {
+                    var r = new Border { Background = parts[k].b };
+                    Grid.SetColumn(r, k);
+                    bar.Children.Add(r);
+                }
                 var barBox = new Border { CornerRadius = new CornerRadius(6), Child = bar, Margin = new Thickness(0, 8, 0, 6), ClipToBounds = true, Background = Side };
                 barBox.Clip = null;
 
@@ -140,7 +165,12 @@ namespace SpostaGiochi
                     ToolTip = "Mostra solo i giochi su " + d.Letter,
                 };
                 var letter = d.Letter;
-                card.MouseLeftButtonUp += (s, e) => { if (busy) return; lDrive = lDrive == letter ? "" : letter; Render(); };
+                card.MouseLeftButtonUp += (s, e) =>
+                {
+                    if (busy) return;
+                    lDrive = lDrive == letter ? "" : letter;
+                    Render();
+                };
                 disksHost.Children.Add(card);
             }
         }

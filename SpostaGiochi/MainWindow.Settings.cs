@@ -29,7 +29,13 @@ namespace SpostaGiochi
             var cur = s.Theme ?? "auto";
             var themeRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0) };
             foreach (var (key, label) in new[] { ("auto", "Come Windows"), ("chiaro", "Chiaro"), ("scuro", "Scuro") })
-                themeRow.Children.Add(B(label, () => { if (s.Theme == key) return; s.Theme = key; Save(); ApplyTheme(); }, cur == key));
+                themeRow.Children.Add(B(label, () =>
+                {
+                    if (s.Theme == key) return;
+                    s.Theme = key;
+                    Save();
+                    ApplyTheme();
+                }, cur == key));
             p.Children.Add(Card(Col(T("Tema", 14.5, true),
                 T(cur == "auto" ? "Segue il tema scelto in Windows (ora " + (Ui.WindowsIsDark() ? "scuro" : "chiaro") + ")." : "Usa sempre il tema " + cur + ".", 12.5, false, Muted),
                 themeRow), null, null, 14));
@@ -42,7 +48,12 @@ namespace SpostaGiochi
             if (st.Settings.IgnoredTips.Count > 0)
             {
                 var n = st.Settings.IgnoredTips.Count;
-                var rs = B("Mostrali di nuovo", () => { st.Settings.IgnoredTips.Clear(); Save(); Render(); });
+                var rs = B("Mostrali di nuovo", () =>
+                {
+                    st.Settings.IgnoredTips.Clear();
+                    Save();
+                    Render();
+                });
                 DockPanel.SetDock(rs, Dock.Right);
                 var dp = new DockPanel { Margin = new Thickness(0, 10, 0, 0) };
                 dp.Children.Add(rs);
@@ -54,7 +65,12 @@ namespace SpostaGiochi
                 p.Children.Add(T("Giochi aggiunti a mano", 16, true).M(0, 10, 0, 8));
                 foreach (var m in st.ManualGames.ToList())
                 {
-                    var rm = B("Togli dalla lista", () => { st.ManualGames.Remove(m); Save(); _ = Reload(); });
+                    var rm = B("Togli dalla lista", () =>
+                    {
+                        st.ManualGames.Remove(m);
+                        Save();
+                        _ = Reload();
+                    });
                     DockPanel.SetDock(rm, Dock.Right);
                     var dp = new DockPanel();
                     dp.Children.Add(rm);

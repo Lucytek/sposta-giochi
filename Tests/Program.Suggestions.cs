@@ -47,7 +47,12 @@ namespace SpostaGiochi.Test
             Directory.CreateDirectory(Path.Combine(apps, "common", "Gioco Fermo"));
             File.WriteAllText(Path.Combine(apps, "common", "Gioco Fermo", "fermo.exe"), "x");
             File.WriteAllText(Path.Combine(apps, "libraryfolders.vdf"), "\"libraryfolders\"\n{\n\t\"0\"\n\t{\n\t\t\"path\"\t\t\"" + steam.Replace("\\", "\\\\") + "\"\n\t}\n}\n");
-            void Junk(string rel, int kb) { var p = Path.Combine(apps, rel); Directory.CreateDirectory(Path.GetDirectoryName(p)); File.WriteAllBytes(p, new byte[kb * 1024]); }
+            void Junk(string rel, int kb)
+            {
+                var p = Path.Combine(apps, rel);
+                Directory.CreateDirectory(Path.GetDirectoryName(p));
+                File.WriteAllBytes(p, new byte[kb * 1024]);
+            }
             Junk(@"downloading\999\pezzo.bin", 300);
             Junk(@"shadercache\100\cache.bin", 200);      // gioco aperto ieri: non si tocca
             Junk(@"shadercache\200\cache.bin", 200);      // gioco fermo da 3 mesi
