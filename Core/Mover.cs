@@ -119,44 +119,7 @@ namespace SpostaGiochi.Core
             }
             catch (Exception ex)
             {
-                outcome.Cancelled = ex is OperationCanceledException;
-                outcome.Error = outcome.Cancelled ? "Spostamento annullato." : Friendly(ex);
-                // rimetto tutto com'era: il gioco originale non è stato toccato
-                var problems = new List<string>();
-                bool keepTarget = false;
-                if (originalTouched)
-                {
-                    // l'originale era già stato messo da parte: lo rimetto al suo posto prima di toccare la copia
-                    try
-                    {
-                        if (SystemUtil.IsReparsePoint(g.InstallPath)) SystemUtil.RemoveJunction(g.InstallPath);
-                        if (pendingBackup != null && Directory.Exists(pendingBackup) && !Directory.Exists(g.InstallPath))
-                            Directory.Move(PathUtil.L(pendingBackup), PathUtil.L(g.InstallPath));
-                        else keepTarget = true; // originale cancellato (anche solo in parte): la copia nuova è l'unica completa
-                    }
-                    catch (Exception rx)
-                    {
-                        keepTarget = true;
-                        problems.Add("L'originale è rimasto in " + (pendingBackup ?? g.InstallPath) + " (" + rx.Message + ")");
-                    }
-                    if (keepTarget)
-                        problems.Add("Il gioco completo è in " + target + ": non l'ho cancellato");
-                }
-                if (launcherChanged && !keepTarget) problems.AddRange(UndoLog.Apply(entry.Steps));
-                if (!keepTarget && copyStarted && target != null && Directory.Exists(target) && !PathUtil.Same(target, g.InstallPath))
-                {
-                    try { SystemUtil.DeleteFolder(target); }
-                    catch (Exception dx) { problems.Add("Copia parziale rimasta in " + target + ": " + dx.Message); }
-                }
-                if (problems.Count > 0) outcome.Error += " Attenzione: " + string.Join("; ", problems);
-                entry.IsError = true;
-                entry.Error = outcome.Error;
-                entry.Result = keepTarget ? "Spostato con problemi" : outcome.Cancelled ? "Annullato" : "Non riuscito";
-                if (!keepTarget)
-                {
-                    entry.Steps.Clear();
-                    try { if (Directory.Exists(undoDir)) Directory.Delete(undoDir, true); } catch { }
-                }
+                RollBack(ex, g, target, copyStarted, launcherChanged, outcome, undoDir);
             }
             st.History.Insert(0, entry);
             if (outcome.Backup != null) st.Backups.Add(outcome.Backup);
@@ -167,6 +130,52 @@ namespace SpostaGiochi.Core
                 outcome.Note = (outcome.Note == null ? "" : outcome.Note + " ") + "Non sono riuscito a salvare la cronologia (" + sx.Message + "): riprovo al prossimo salvataggio.";
             }
             return outcome;
+        }
+
+        /// <summary>
+        /// Spostamento non riuscito o annullato: rimette tutto com'era. Se l'originale non si può più rimettere al suo posto,
+        /// la copia nuova è l'unica completa e resta dov'è.
+        /// </summary>
+        void RollBack(Exception ex, Game g, string target, bool copyStarted, bool launcherChanged, MoveOutcome outcome, string undoDir)
+        {
+            var entry = outcome.Entry;
+            outcome.Cancelled = ex is OperationCanceledException;
+            outcome.Error = outcome.Cancelled ? "Spostamento annullato." : Friendly(ex);
+            var problems = new List<string>();
+            bool keepTarget = false;
+            if (originalTouched)
+            {
+                // l'originale era già stato messo da parte: lo rimetto al suo posto prima di toccare la copia
+                try
+                {
+                    if (SystemUtil.IsReparsePoint(g.InstallPath)) SystemUtil.RemoveJunction(g.InstallPath);
+                    if (pendingBackup != null && Directory.Exists(pendingBackup) && !Directory.Exists(g.InstallPath))
+                        Directory.Move(PathUtil.L(pendingBackup), PathUtil.L(g.InstallPath));
+                    else keepTarget = true; // originale cancellato (anche solo in parte): la copia nuova è l'unica completa
+                }
+                catch (Exception rx)
+                {
+                    keepTarget = true;
+                    problems.Add("L'originale è rimasto in " + (pendingBackup ?? g.InstallPath) + " (" + rx.Message + ")");
+                }
+                if (keepTarget)
+                    problems.Add("Il gioco completo è in " + target + ": non l'ho cancellato");
+            }
+            if (launcherChanged && !keepTarget) problems.AddRange(UndoLog.Apply(entry.Steps));
+            if (!keepTarget && copyStarted && target != null && Directory.Exists(target) && !PathUtil.Same(target, g.InstallPath))
+            {
+                try { SystemUtil.DeleteFolder(target); }
+                catch (Exception dx) { problems.Add("Copia parziale rimasta in " + target + ": " + dx.Message); }
+            }
+            if (problems.Count > 0) outcome.Error += " Attenzione: " + string.Join("; ", problems);
+            entry.IsError = true;
+            entry.Error = outcome.Error;
+            entry.Result = keepTarget ? "Spostato con problemi" : outcome.Cancelled ? "Annullato" : "Non riuscito";
+            if (!keepTarget)
+            {
+                entry.Steps.Clear();
+                try { if (Directory.Exists(undoDir)) Directory.Delete(undoDir, true); } catch { }
+            }
         }
 
         public static string UpdateStageName(Game g)

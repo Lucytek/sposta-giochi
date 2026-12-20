@@ -5,10 +5,10 @@ using System.Windows.Media;
 
 namespace SpostaGiochi
 {
-    /// <summary>Colori e piccoli mattoni dell'interfaccia, con lo stesso stile dell'anteprima.</summary>
+    /// <summary>Colori e piccoli mattoni dell'interfaccia.</summary>
     static class Ui
     {
-        // Colori del tema attivo: cambiano con ApplyTheme (chiaro / scuro, come nell'anteprima).
+        // Colori del tema attivo: cambiano con ApplyTheme (chiaro / scuro).
         public static Brush Accent, OnAccent, AccentSoft, Bg, Surface, Side, Line, Ink, Muted,
             Ok, OkSoft, Warn, WarnSoft, WarnLine, Bad, BadSoft, BadLine;
         public static bool IsDark { get; private set; }

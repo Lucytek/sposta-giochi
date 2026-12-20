@@ -45,61 +45,82 @@ namespace SpostaGiochi
             top.Children.Add(head);
             // consigli: avviso sopra la lista, se l'utente li vuole anche qui
             var nTips = st.Settings.TipsInGames ? Tips().Count : 0;
-            if (nTips > 0)
-            {
-                var go = B("Vedi i consigli", () =>
-                {
-                    if (busy) return;
-                    picked.Clear();
-                    dest = null;
-                    view = "consigli";
-                    Render();
-                }, true);
-                DockPanel.SetDock(go, Dock.Right);
-                var al = new DockPanel(); al.Children.Add(go);
-                al.Children.Add(T("💡 " + (nTips == 1 ? "1 consiglio" : nTips + " consigli") + " per sistemare meglio i tuoi giochi tra i dischi.", 13.5, false, Ink).M(0, 4, 10, 0));
-                top.Children.Add(Card(al, AccentSoft, Accent, 12).M(0, 0, 0, 10));
-            }
+            if (nTips > 0) top.Children.Add(TipsBanner(nTips));
+            var problems = ProblemsBanner();
+            if (problems != null) top.Children.Add(problems);
+            AddFilters(top);
 
-            // avviso sopra la lista
+            listRows = new StackPanel();
+            var sv = new ScrollViewer { Content = listRows, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+            // quando la schermata viene ridisegnata, la lista resta dov'era invece di tornare in cima
+            listRows.RequestBringIntoView += (s, e) => e.Handled = true; // niente salti quando si clicca una riga
+            var restore = listOffset;
+            var restored = false;
+            sv.Loaded += (s, e) => { sv.ScrollToVerticalOffset(restore); restored = true; };
+            sv.ScrollChanged += (s, e) => { if (restored) listOffset = sv.VerticalOffset; };
+            dock.Children.Add(sv);
+            FillRows();
+            return dock;
+        }
+
+        UIElement TipsBanner(int nTips)
+        {
+            var go = B("Vedi i consigli", () =>
+            {
+                if (busy) return;
+                picked.Clear();
+                dest = null;
+                view = "consigli";
+                Render();
+            }, true);
+            DockPanel.SetDock(go, Dock.Right);
+            var al = new DockPanel(); al.Children.Add(go);
+            al.Children.Add(T("💡 " + (nTips == 1 ? "1 consiglio" : nTips + " consigli") + " per sistemare meglio i tuoi giochi tra i dischi.", 13.5, false, Ink).M(0, 4, 10, 0));
+            return Card(al, AccentSoft, Accent, 12).M(0, 0, 0, 10);
+        }
+
+        /// <summary>Avviso sopra la lista: i giochi che non si possono spostare, raggruppati per motivo (null = nessuno).</summary>
+        UIElement ProblemsBanner()
+        {
             // i giochi dei launcher che si spostano col collegamento non sono un problema: lo spiega il riquadro nel dettaglio
             var problems = games.Select(x => new { g = x, i = Issue(x) }).Where(x => x.i.level == "bad" || (x.i.level == "warn" && x.g.Launcher == Launcher.Manuale)).ToList();
-            if (problems.Count > 0 && !hideAlert)
+            if (problems.Count == 0 || hideAlert) return null;
+            // un gruppo per motivo: la spiegazione compare una volta sola, seguita dai nomi
+            var body = new StackPanel();
+            foreach (var grp in problems.GroupBy(p => p.i.reason))
             {
-                // un gruppo per motivo: la spiegazione compare una volta sola, seguita dai nomi
-                var body = new StackPanel();
-                foreach (var grp in problems.GroupBy(p => p.i.reason))
+                var names = new WrapPanel { Margin = new Thickness(0, 2, 0, 0) };
+                foreach (var p in grp)
                 {
-                    var names = new WrapPanel { Margin = new Thickness(0, 2, 0, 0) };
-                    foreach (var p in grp)
+                    var link = T(p.g.Name, 13, true, Accent, false);
+                    link.Margin = new Thickness(0, 0, 14, 2);
+                    link.Cursor = Cursors.Hand;
+                    var id = p.g.Id;
+                    link.MouseLeftButtonUp += (s, e) =>
                     {
-                        var link = T(p.g.Name, 13, true, Accent, false);
-                        link.Margin = new Thickness(0, 0, 14, 2);
-                        link.Cursor = Cursors.Hand;
-                        var id = p.g.Id;
-                        link.MouseLeftButtonUp += (s, e) =>
-                        {
-                            if (busy) return;
-                            picked.Clear();
-                            picked.Add(id);
-                            dest = null;
-                            Render();
-                        };
-                        names.Children.Add(link);
-                    }
-                    body.Children.Add(Col(T(grp.Key, 12.5, false, Ink), names).M(0, 8, 0, 0));
+                        if (busy) return;
+                        picked.Clear();
+                        picked.Add(id);
+                        dest = null;
+                        Render();
+                    };
+                    names.Children.Add(link);
                 }
-                var bad = problems.Any(p => p.i.level == "bad");
-                var title = problems.Count == 1 ? "1 gioco con un avviso" : problems.Count + " giochi con un avviso";
-                var hide = B("Nascondi", () => { hideAlert = true; Render(); });
-                DockPanel.SetDock(hide, Dock.Right);
-                var hd = new DockPanel();
-                hd.Children.Add(hide);
-                hd.Children.Add(T(title, 14, true, bad ? Bad : Warn));
-                top.Children.Add(Card(Col(hd, body), bad ? BadSoft : WarnSoft, bad ? BadLine : WarnLine, 12));
+                body.Children.Add(Col(T(grp.Key, 12.5, false, Ink), names).M(0, 8, 0, 0));
             }
+            var bad = problems.Any(p => p.i.level == "bad");
+            var title = problems.Count == 1 ? "1 gioco con un avviso" : problems.Count + " giochi con un avviso";
+            var hide = B("Nascondi", () => { hideAlert = true; Render(); });
+            DockPanel.SetDock(hide, Dock.Right);
+            var hd = new DockPanel();
+            hd.Children.Add(hide);
+            hd.Children.Add(T(title, 14, true, bad ? Bad : Warn));
+            return Card(Col(hd, body), bad ? BadSoft : WarnSoft, bad ? BadLine : WarnLine, 12);
+        }
 
-            // filtri
+        /// <summary>Ricerca per nome e menu per disco, launcher e ordine.</summary>
+        void AddFilters(Panel top)
+        {
             var q = new TextBox { Text = query, Padding = new Thickness(8, 6, 8, 6), FontSize = 13.5, MinWidth = 180, ToolTip = "Cerca per nome" };
             var hint = T("Cerca un gioco", 13.5, false, Muted, false);
             hint.IsHitTestVisible = false;
@@ -147,18 +168,6 @@ namespace SpostaGiochi
             Grid.SetColumn(so, 2);
             fg.Children.Add(so);
             top.Children.Add(fg);
-
-            listRows = new StackPanel();
-            var sv = new ScrollViewer { Content = listRows, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-            // quando la schermata viene ridisegnata, la lista resta dov'era invece di tornare in cima
-            listRows.RequestBringIntoView += (s, e) => e.Handled = true; // niente salti quando si clicca una riga
-            var restore = listOffset;
-            var restored = false;
-            sv.Loaded += (s, e) => { sv.ScrollToVerticalOffset(restore); restored = true; };
-            sv.ScrollChanged += (s, e) => { if (restored) listOffset = sv.VerticalOffset; };
-            dock.Children.Add(sv);
-            FillRows();
-            return dock;
         }
 
         IEnumerable<Game> Visible()

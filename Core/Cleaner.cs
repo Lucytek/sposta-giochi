@@ -83,11 +83,22 @@ namespace SpostaGiochi.Core
             step?.Invoke("Controllo che Steam, Epic e GOG siano chiusi…");
             var steamOpen = SteamRunning();
             var manifests = SteamManifests();
-            Manifest Man(string id) => manifests.FirstOrDefault(m => m.Id == id);
-            Game SteamGame(string id) => games.FirstOrDefault(g => g.Launcher == Launcher.Steam && g.SteamAppId == id);
 
-            // ---------- download interrotti ----------
             step?.Invoke("Cerco nelle librerie di Steam…");
+            var downloads = InterruptedDownloads(manifests, steamOpen);
+            step?.Invoke("Guardo le cache degli shader e quando hai aperto ogni gioco…");
+            var shaders = ShaderCaches(games, manifests, now);
+            var reports = ErrorReports(games, now);
+            step?.Invoke("Confronto le cartelle con i giochi installati…");
+            var leftovers = UninstalledFolders(games, manifests);
+
+            return new List<CleanCategory> { downloads, shaders, reports, leftovers };
+        }
+
+        /// <summary>Aggiornamenti di Steam iniziati e mai finiti.</summary>
+        static CleanCategory InterruptedDownloads(List<Manifest> manifests, bool steamOpen)
+        {
+            Manifest Man(string id) => manifests.FirstOrDefault(m => m.Id == id);
             var dl = new CleanCategory
             {
                 Id = "dl", Title = "Download interrotti di Steam",
@@ -112,9 +123,14 @@ namespace SpostaGiochi.Core
                     });
                 }
             }
+            return dl;
+        }
 
-            // ---------- cache degli shader ----------
-            step?.Invoke("Guardo le cache degli shader e quando hai aperto ogni gioco…");
+        /// <summary>Cache degli shader dei giochi fermi o disinstallati.</summary>
+        static CleanCategory ShaderCaches(List<Game> games, List<Manifest> manifests, DateTime now)
+        {
+            Manifest Man(string id) => manifests.FirstOrDefault(m => m.Id == id);
+            Game SteamGame(string id) => games.FirstOrDefault(g => g.Launcher == Launcher.Steam && g.SteamAppId == id);
             var sh = new CleanCategory
             {
                 Id = "sh", Title = "Cache degli shader",
@@ -162,8 +178,12 @@ namespace SpostaGiochi.Core
                 }
             }
             sh.Items.AddRange(shaderItems.OrderByDescending(x => x.days).Select(x => x.item));
+            return sh;
+        }
 
-            // ---------- rapporti di errore ----------
+        /// <summary>Rapporti di errore e file di log dei giochi.</summary>
+        static CleanCategory ErrorReports(List<Game> games, DateTime now)
+        {
             var lg = new CleanCategory
             {
                 Id = "lg", Title = "Rapporti di errore dei giochi",
@@ -213,9 +233,12 @@ namespace SpostaGiochi.Core
                     Title = "File di log di " + (logGames.Count == 1 ? "1 gioco" : logGames.Count + " giochi") + " (solo .log)",
                     Shown = @"%LOCALAPPDATA%\…\Saved\Logs\*.log", Targets = logs.Select(f => f.FullName).ToList(), Bytes = logs.Sum(f => f.Length), Selected = true,
                 });
+            return lg;
+        }
 
-            // ---------- cartelle di giochi disinstallati ----------
-            step?.Invoke("Confronto le cartelle con i giochi installati…");
+        /// <summary>Cartelle rimaste di giochi che non risultano installati.</summary>
+        static CleanCategory UninstalledFolders(List<Game> games, List<Manifest> manifests)
+        {
             var or = new CleanCategory
             {
                 Id = "or", Title = "Cartelle di giochi disinstallati", CheckFirst = true,
@@ -257,8 +280,7 @@ namespace SpostaGiochi.Core
                 });
             }
             or.Items = or.Items.OrderByDescending(i => i.Bytes).ToList();
-
-            return new List<CleanCategory> { dl, sh, lg, or };
+            return or;
         }
 
         static readonly HashSet<string> SteamOwn = new HashSet<string>(new[] { "Steam Controller Configs", "Steamworks Shared", "Steam.dll", "SteamLinuxRuntime", "Proton" }, StringComparer.OrdinalIgnoreCase);

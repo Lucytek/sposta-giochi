@@ -14,7 +14,7 @@ using static SpostaGiochi.Ui;
 namespace SpostaGiochi
 {
     /// <summary>
-    /// Schermata di avanzamento dello spostamento, come nell'anteprima:
+    /// Schermata di avanzamento dello spostamento:
     /// percentuale grande, barra, file corrente, caselle con copiati / file / velocità / tempo rimasto,
     /// elenco delle fasi a destra e, per la coda, l'elenco dei giochi.
     /// </summary>

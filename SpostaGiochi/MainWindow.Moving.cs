@@ -30,7 +30,7 @@ namespace SpostaGiochi
             var results = new List<(Game g, MoveOutcome o)>();
             var stopped = false;
 
-            // schermata di avanzamento a tutta larghezza, come nell'anteprima
+            // schermata di avanzamento a tutta larghezza
             var tgt = target;
             var mv = new MoveView(queue, st.Settings,
                 g => { try { return Mover.TargetFor(g, tgt); } catch { return tgt.RootPath; } },
