@@ -72,6 +72,7 @@ namespace SpostaGiochi
             {
                 // dalla pagina Consigli: resto lì e scrivo com'è andata
                 var r0 = results.FirstOrDefault();
+                tipFailed = r0.o != null && !r0.o.Ok;
                 tipMsg = r0.o == null ? null : r0.o.Ok ? "✓ " + r0.g.Name + " spostato su " + target.Letter + (r0.o.Entry.Junction ? " (nel vecchio percorso c'è un collegamento: non cancellarlo)" : "")
                                                       : "Non spostato: " + r0.g.Name + ": " + r0.o.Error;
                 doneView = null;

@@ -17,6 +17,8 @@ namespace SpostaGiochi
         readonly HashSet<string> laterTips = new HashSet<string>();
         readonly Dictionary<string, string> tipDest = new Dictionary<string, string>();
         string tipMsg;
+        /// <summary>Vero se tipMsg racconta uno spostamento non riuscito: solo allora è rosso.</summary>
+        bool tipFailed;
 
         List<Tip> Tips()
         {
@@ -50,7 +52,7 @@ namespace SpostaGiochi
             set.Children.Add(T("·", 13, false, Muted, false).M(0, 4, 0, 0));
             set.Children.Add(show);
             p.Children.Add(Card(set, null, null, 12).M(0, 0, 0, 12));
-            if (tipMsg != null) p.Children.Add(T(tipMsg, 13.5, true, tipMsg.StartsWith("✓") || !tipMsg.StartsWith("Non") ? Ok : Bad).M(0, 0, 0, 10));
+            if (tipMsg != null) p.Children.Add(T(tipMsg, 13.5, true, tipFailed ? Bad : Ok).M(0, 0, 0, 10));
 
             var tips = Tips();
             if (tips.Count == 0) p.Children.Add(Card(T("✓ Nessun consiglio: i tuoi giochi sono già sistemati bene.", 13.5, false, Muted), null, null, 22));
@@ -116,6 +118,7 @@ namespace SpostaGiochi
             acts.Children.Add(B("Non ora", () =>
             {
                 laterTips.Add(t.Key);
+                tipFailed = false;
                 tipMsg = "Nascosto fino alla prossima apertura del programma.";
                 Render();
             }).M(8, 0, 0, 0));
@@ -123,6 +126,7 @@ namespace SpostaGiochi
             {
                 st.Settings.IgnoredTips.Add(t.Key);
                 Save();
+                tipFailed = false;
                 tipMsg = "Non te lo mostrerò più (si può ripristinare dalle Impostazioni).";
                 Render();
             });
