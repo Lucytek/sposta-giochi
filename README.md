@@ -111,3 +111,7 @@ Sposta giochi non è collegato né approvato da Valve, Epic Games, GOG, Ubisoft,
 **Download** `SpostaGiochi.exe` from [Releases](https://github.com/Lucytek/sposta-giochi/releases/latest) and run it: no installation needed. If Windows SmartScreen appears, click *More info → Run anyway* (the app is not code-signed).
 
 ⚠️ Beta: try it with a small game first. MIT licensed, provided "as is". Not affiliated with any of the launchers mentioned.
+
+---
+
+Sviluppato da [Lucytek](https://github.com/Lucytek).
