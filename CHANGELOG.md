@@ -1,5 +1,10 @@
 # Novità
 
+## 0.1.1 (beta) – dicembre 2026
+
+- Pagina **Consigli**: il messaggio è rosso solo quando uno spostamento non riesce, non più dopo "Non mostrarlo più".
+- Codice riordinato in file più piccoli, senza altri cambiamenti nel funzionamento.
+
 ## 0.1.0 (beta) – dicembre 2026
 
 Prima versione pubblica.

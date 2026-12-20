@@ -13,7 +13,7 @@
     <ApplicationIcon>icona.ico</ApplicationIcon>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Product>Sposta giochi</Product>
     <!-- Mostrati in Proprietà → Dettagli del file .exe -->
     <AssemblyTitle>Sposta giochi</AssemblyTitle>
