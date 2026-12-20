@@ -82,7 +82,25 @@ bin-test\SpostaGiochi.Test.exe
 
 I test usano solo cartelle di prova temporanee: non toccano i giochi installati.
 
-Struttura: `Core/` contiene la logica (ricerca dei giochi, copia, aggiornamento dei launcher, pulizia, consigli), `SpostaGiochi/` l'interfaccia WPF, `Tests/` le prove automatiche.
+### Struttura del codice
+
+`Core/` contiene la logica, `SpostaGiochi/` l'interfaccia WPF, `Tests/` le prove automatiche.
+
+| File | Ruolo |
+|---|---|
+| `Core/Models.cs` | Giochi, dischi, impostazioni e le altre classi dei dati |
+| `Core/Scanners.cs`, `OtherLaunchers.cs`, `Vdf.cs` | Ricerca dei giochi installati, launcher per launcher |
+| `Core/Checks.cs` | Controlli prima dello spostamento |
+| `Core/Mover*.cs` | Spostamento: fasi e ritorno indietro (`Mover.cs`), copia (`.Copy`), launcher (`.Launchers`), "Annulla" (`.Undo`) |
+| `Core/FastCopy.cs` | Copia veloce e impronta dei file |
+| `Core/RegistryFix.cs`, `Shortcuts.cs` | Percorsi nel registro di Windows e nei collegamenti del desktop |
+| `Core/SystemUtil*.cs`, `PathUtil.cs` | Processi, file, dischi e percorsi |
+| `Core/Cleaner.cs`, `Advisor.cs` | Pulizia e consigli |
+| `Core/Store.cs` | Impostazioni, cronologia e copie di sicurezza salvate |
+| `SpostaGiochi/MainWindow.cs` | Finestra principale; ogni pagina o gruppo di funzioni ha il suo file `MainWindow.*.cs` |
+| `SpostaGiochi/MoveView.cs`, `DeleteView.cs` | Avanzamento dello spostamento e dell'eliminazione |
+| `SpostaGiochi/Ui.cs` | Colori e pezzi comuni dell'interfaccia |
+| `Tests/Program*.cs` | Prove su cartelle temporanee |
 
 ## Segnalare un problema
 
